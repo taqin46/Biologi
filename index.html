@@ -305,16 +305,27 @@ function buildPayloadUrl() {
   var k = document.getElementById("m-kosong").textContent;
   var e = document.getElementById("m-essay").textContent;
   
+  // ============================================================
+  // PROSES MERANGKAI JAWABAN SISWA MENJADI FORMAT CSV (KOMA)
+  // ============================================================
+  var listJawaban = [];
+  for (var i = 1; i <= TOTAL_PG; i++) {
+    // Jika nomor soal belum dijawab oleh siswa, akan diisi tanda strip (-)
+    listJawaban.push(answers[i] || "-"); 
+  }
+  var csvJawaban = listJawaban.join(","); // Hasilnya akan seperti: C,B,C,E,D,-,A...
+  // ============================================================
+  
   var url = APPS_SCRIPT_URL + "?nama=" + encodeURIComponent(nama) +
             "&absen=" + encodeURIComponent(absen) +
             "&score=" + score +
             "&benar=" + b +
             "&salah=" + s +
             "&kosong=" + k +
-            "&essay=" + e;
+            "&essay=" + e +
+            "&jawaban=" + encodeURIComponent(csvJawaban); // Ikut mengirimkan data CSV
   return url;
 }
-
 function sendToSheet() {
   var btn = document.getElementById("btn-kirim");
   var retry = document.getElementById("btn-retry");
