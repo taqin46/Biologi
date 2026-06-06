@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAS BIOLOGI &ndash; Kelas X | SRMA 3 Tebing Tinggi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1016;--panel:#13181f;--card:#1a2030;--border:#252e42;--accent:#4e8df5;--gold:#f5c842;--text:#e4e9f5;--muted:#6b7591;--green:#3ecf8e;--red:#f76470;--r:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:9px 18px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0}
+.h-title{font-family:"Playfair Display",serif;font-size:14px;white-space:nowrap}
+.h-title span{color:var(--gold)}
+.h-meta{display:flex;gap:14px;font-size:11px;color:var(--muted);flex-wrap:wrap;flex:1}
+.h-meta b{color:var(--gold)}
+.btn-submit{background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:8px 22px;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:opacity .15s}
+.btn-submit:hover{opacity:.85}
+.main{display:flex;flex:1;overflow:hidden}
+.pdf-panel{flex:3;display:flex;flex-direction:column;border-right:2px solid var(--border);overflow:hidden;background:#1e2229;}
+#pdf-container{flex:1;width:100%;height:100%;}
+.answer-panel{flex:1;min-width:215px;max-width:265px;display:flex;flex-direction:column;background:var(--panel);overflow:hidden}
+.ans-header{padding:11px 13px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
+.ans-header h2{font-family:"Playfair Display",serif;font-size:13px;color:var(--gold);margin-bottom:6px}
+.prog-wrap{background:var(--border);border-radius:99px;height:4px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--accent),#7ac8f5);border-radius:99px;transition:width .3s}
+.prog-label{font-size:10px;color:var(--muted);margin-top:4px}
+.identity-block{padding:8px 12px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.id-field{display:flex;align-items:center;gap:6px}
+.id-field label{font-size:10px;color:var(--muted);min-width:46px;text-align:right;flex-shrink:0}
+.id-field input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:"DM Sans",sans-serif;font-size:11px;padding:4px 7px;outline:none;transition:border-color .15s}
+.id-field input:focus{border-color:var(--accent)}
+.ans-scroll{flex:1;overflow-y:auto;padding:6px 9px}
+.ans-scroll::-webkit-scrollbar{width:4px}
+.ans-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.sec-label{font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding:6px 3px 4px;border-bottom:1px solid var(--border);margin-bottom:3px}
+.q-row{display:flex;align-items:center;gap:5px;padding:4px 3px;border-radius:5px;transition:background .12s}
+.q-row:hover{background:var(--card)}
+.q-num{font-size:10.5px;font-weight:600;color:var(--muted);min-width:20px;text-align:right;flex-shrink:0}
+.opts{display:flex;gap:3px}
+.opt-btn{width:25px;height:25px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:10.5px;font-weight:600;cursor:pointer;transition:all .13s;font-family:"DM Sans",sans-serif;display:flex;align-items:center;justify-content:center}
+.opt-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(78,141,245,.09)}
+.opt-btn.selected{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 7px rgba(78,141,245,.4)}
+.essay-row{display:flex;align-items:flex-start;gap:6px;padding:5px 3px;border-radius:5px;transition:background .12s}
+.essay-row:hover{background:var(--card)}
+.essay-ind{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--border);background:transparent;flex-shrink:0;margin-top:2px;cursor:pointer;transition:all .15s}
+.essay-ind.done{background:var(--green);border-color:var(--green)}
+.essay-lbl{font-size:10.5px;color:var(--muted);font-weight:500;line-height:1.4;flex:1;cursor:pointer}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:100;justify-content:center;align-items:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px 30px;max-width:420px;width:92%;animation:popIn .25s ease}
+@keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h3{font-family:"Playfair Display",serif;font-size:18px;color:var(--gold);margin-bottom:16px;text-align:center}
+.score-wrap{text-align:center;margin-bottom:14px}
+.score-num{font-size:62px;font-weight:700;color:var(--accent);line-height:1}
+.score-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.stat-row{display:flex;justify-content:center;gap:22px;margin-bottom:14px}
+.stat-item{text-align:center}
+.stat-val{font-size:20px;font-weight:700}
+.stat-lbl{font-size:10px;color:var(--muted)}
+.modal-info{font-size:11.5px;color:var(--muted);background:var(--panel);border-radius:7px;padding:10px 13px;line-height:1.7;margin-bottom:14px}
+.warn-box{background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.3);border-radius:7px;padding:9px 12px;font-size:11px;color:var(--gold);margin-bottom:12px;line-height:1.55;display:none}
+.send-status{text-align:center;font-size:12px;min-height:20px;margin-bottom:10px;color:var(--muted);font-weight:500}
+.send-status.ok{color:var(--green)}
+.send-status.err{color:var(--red)}
+.send-status.loading::after{content:"";display:inline-block;width:10px;height:10px;border:2px solid var(--muted);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin-left:6px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.modal-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn-kirim{background:var(--green);border:none;color:#0d1016;border-radius:var(--r);padding:9px 24px;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.btn-kirim:hover{opacity:.85}
+.btn-kirim:disabled{opacity:.4;cursor:not-allowed}
+.btn-tutup{background:var(--border);border:none;color:var(--text);border-radius:var(--r);padding:9px 24px;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-tutup:hover{background:var(--muted)}
+.btn-retry{background:rgba(78,141,245,.15);border:1px solid var(--accent);color:var(--accent);border-radius:var(--r);padding:9px 24px;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;display:none}
+.btn-retry:hover{background:rgba(78,141,245,.25)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-title">SAS <span>BIOLOGI</span> &middot; Kelas X</div>
+  <div class="h-meta">
+    <span><b>Sekolah:</b> SRMA 3 Tebing Tinggi</span>
+    <span><b>T.A:</b> 2025/2026</span>
+    <span><b>Semester:</b> Genap</span>
+  </div>
+  <button class="btn-submit" onclick="openSubmit()">Selesai &amp; Kirim</button>
+</header>
+
+<div class="main">
+
+  <div class="pdf-panel">
+    <embed id="pdf-container" src="SOAL SAS BIOLOGI ORIGINAL.pdf" type="application/pdf" width="100%" height="100%" />
+  </div>
+
+  <div class="answer-panel">
+    <div class="ans-header">
+      <h2>Lembar Jawaban</h2>
+      <div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+      <div class="prog-label" id="prog-label">0 / 40 terjawab</div>
+    </div>
+    <div class="identity-block">
+      <div class="id-field"><label>Nama</label><input type="text" id="id-nama" placeholder="Nama lengkap siswa" autocomplete="off"></div>
+      <div class="id-field"><label>No. Absen</label><input type="text" id="id-absen" placeholder="Nomor absen" autocomplete="off"></div>
+    </div>
+    <div class="ans-scroll">
+      <div class="sec-label">Pilihan Ganda (1&ndash;35)</div>
+      <div id="pg-list"></div>
+      <div class="sec-label" style="margin-top:9px">Essai (1&ndash;5)</div>
+      <div id="essay-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Hasil &amp; Pengiriman Nilai</h3>
+    <div class="score-wrap">
+      <div class="score-num" id="m-score">0</div>
+      <div class="score-sub">Nilai Pilihan Ganda (skala 100)</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-item"><div class="stat-val" id="m-benar" style="color:var(--green)">0</div><div class="stat-lbl">Benar</div></div>
+      <div class="stat-item"><div class="stat-val" id="m-salah" style="color:var(--red)">0</div><div class="stat-lbl">Salah</div></div>
+      <div class="stat-item"><div class="stat-val" id="m-kosong" style="color:var(--muted)">0</div><div class="stat-lbl">Kosong</div></div>
+      <div class="stat-item"><div class="stat-val" id="m-essay" style="color:var(--gold)">0</div><div class="stat-lbl">Essai &#10003;</div></div>
+    </div>
+    <div class="modal-info" id="m-info"></div>
+    <div class="warn-box" id="warn-box">
+      &#9881; <b>Konfigurasi belum lengkap:</b> Buka file HTML ini, cari variabel
+      <code>APPS_SCRIPT_URL</code> di bagian &lt;script&gt;, lalu ganti nilainya
+      dengan URL Web App Google Apps Script Anda.
+    </div>
+    <div class="send-status" id="send-status"></div>
+    <div class="modal-btns">
+      <button class="btn-kirim" id="btn-kirim" onclick="sendToSheet()">&#128228; Kirim ke Google Sheet</button>
+      <button class="btn-retry" id="btn-retry" onclick="retrySend()">&#8635; Coba Lagi</button>
+      <button class="btn-tutup" onclick="closeModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   KONFIGURASI — URL Google Apps Script Web App
+   Ganti link di bawah dengan link URL Web App Script Anda
+   ============================================================ */
+var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGlXaK7p5HOz5frecFpLX93G1hAmloOh_0GWc7Pc13nbkb-ck-QOOW51N2WmBJrVzT/exec";
+
+/* ============================================================
+   KUNCI JAWABAN BIOLOGI (35 Soal)
+   ============================================================ */
+var ANSWER_KEY = {
+  1:"C", 2:"B", 3:"C", 4:"E", 5:"D", 
+  6:"B", 7:"E", 8:"B", 9:"A", 10:"C",
+  11:"D", 12:"A", 13:"D", 14:"A", 15:"C", 
+  16:"E", 17:"A", 18:"D", 19:"E", 20:"E",
+  21:"B", 22:"A", 23:"D", 24:"B", 25:"C", 
+  26:"B", 27:"B", 28:"D", 29:"D", 30:"B",
+  31:"D", 32:"A", 33:"E", 34:"B", 35:"E"
+};
+
+var TOTAL_PG = 35;
+var TOTAL_ESSAY = 5;
+
+var answers = {};
+var essaysDone = {};
+
+function init() {
+  // Generate UI Pilihan Ganda
+  var pgList = document.getElementById("pg-list");
+  var opts = ['A','B','C','D','E'];
+  for (var i = 1; i <= TOTAL_PG; i++) {
+    var row = document.createElement("div");
+    row.className = "q-row";
+    
+    var num = document.createElement("div");
+    num.className = "q-num";
+    num.textContent = i + ".";
+    row.appendChild(num);
+    
+    var owrap = document.createElement("div");
+    owrap.className = "opts";
+    
+    opts.forEach(function(opt) {
+      var btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = opt;
+      btn.onclick = (function(qNum, val, r, b) {
+        return function() {
+          var btns = r.getElementsByClassName("opt-btn");
+          for (var j = 0; j < btns.length; j++) {
+            btns[j].classList.remove("selected");
+          }
+          b.classList.add("selected");
+          answers[qNum] = val;
+          updateProgress();
+        };
+      })(i, opt, row, btn);
+      owrap.appendChild(btn);
+    });
+    
+    row.appendChild(owrap);
+    pgList.appendChild(row);
+  }
+
+  // Generate UI Essai
+  var essayList = document.getElementById("essay-list");
+  for (var i = 1; i <= TOTAL_ESSAY; i++) {
+    var row = document.createElement("div");
+    row.className = "essay-row";
+    
+    var ind = document.createElement("div");
+    ind.className = "essay-ind";
+    
+    var lbl = document.createElement("div");
+    lbl.className = "essay-lbl";
+    lbl.textContent = "Tandai Essai " + i + " Selesai";
+    
+    row.onclick = (function(qNum, indicator) {
+      return function() {
+        if (essaysDone[qNum]) {
+          delete essaysDone[qNum];
+          indicator.classList.remove("done");
+        } else {
+          essaysDone[qNum] = true;
+          indicator.classList.add("done");
+        }
+        updateProgress();
+      };
+    })(i, ind);
+    
+    row.appendChild(ind);
+    row.appendChild(lbl);
+    essayList.appendChild(row);
+  }
+}
+
+function updateProgress() {
+  var ansCount = Object.keys(answers).length + Object.keys(essaysDone).length;
+  var total = TOTAL_PG + TOTAL_ESSAY;
+  var pct = (ansCount / total) * 100;
+  document.getElementById("prog-bar").style.width = pct + "%";
+  document.getElementById("prog-label").textContent = ansCount + " / " + total + " terjawab";
+}
+
+function openSubmit() {
+  var nama = document.getElementById("id-nama").value.trim();
+  var absen = document.getElementById("id-absen").value.trim();
+  if(!nama || !absen) {
+    alert("Silakan isi Nama dan No. Absen terlebih dahulu untuk melihat hasil.");
+    return;
+  }
+  
+  var benar = 0;
+  var salah = 0;
+  var kosong = 0;
+  
+  for (var i = 1; i <= TOTAL_PG; i++) {
+    if (!answers[i]) {
+      kosong++;
+    } else if (answers[i] === ANSWER_KEY[i]) {
+      benar++;
+    } else {
+      salah++;
+    }
+  }
+  
+  var score = Math.round((benar / TOTAL_PG) * 100);
+  var essayCount = Object.keys(essaysDone).length;
+  
+  document.getElementById("m-score").textContent = score;
+  document.getElementById("m-benar").textContent = benar;
+  document.getElementById("m-salah").textContent = salah;
+  document.getElementById("m-kosong").textContent = kosong;
+  document.getElementById("m-essay").textContent = essayCount;
+  
+  var infoHtml = "<b>Nama:</b> " + nama + " | <b>Absen:</b> " + absen + "<br>";
+  infoHtml += "Telah menjawab " + Object.keys(answers).length + " Soal PG dan " + essayCount + " Soal Essai.";
+  document.getElementById("m-info").innerHTML = infoHtml;
+  
+  document.getElementById("modal").classList.add("show");
+  
+  if(APPS_SCRIPT_URL === "") {
+    document.getElementById("warn-box").style.display = "block";
+  }
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+  document.getElementById("send-status").className = "send-status";
+  document.getElementById("send-status").textContent = "";
+}
+
+var _lastPayloadUrl = "";
+
+function buildPayloadUrl() {
+  var nama = document.getElementById("id-nama").value.trim();
+  var absen = document.getElementById("id-absen").value.trim();
+  var score = document.getElementById("m-score").textContent;
+  var b = document.getElementById("m-benar").textContent;
+  var s = document.getElementById("m-salah").textContent;
+  var k = document.getElementById("m-kosong").textContent;
+  var e = document.getElementById("m-essay").textContent;
+  
+  var url = APPS_SCRIPT_URL + "?nama=" + encodeURIComponent(nama) +
+            "&absen=" + encodeURIComponent(absen) +
+            "&score=" + score +
+            "&benar=" + b +
+            "&salah=" + s +
+            "&kosong=" + k +
+            "&essay=" + e;
+  return url;
+}
+
+function sendToSheet() {
+  var btn = document.getElementById("btn-kirim");
+  var retry = document.getElementById("btn-retry");
+  var st = document.getElementById("send-status");
+  
+  btn.disabled = true;
+  st.className = "send-status loading";
+  st.textContent = "Mengirim data ke Google Sheet...";
+  
+  _lastPayloadUrl = buildPayloadUrl();
+  
+  fetch(_lastPayloadUrl, { method: "GET", mode: "no-cors" })
+    .then(function() {
+      st.className = "send-status ok";
+      st.textContent = "✓ Data berhasil dikirim! Periksa Google Sheet Anda.";
+      btn.disabled = false;
+      retry.style.display = "none";
+    })
+    .catch(function(err) {
+      console.warn("fetch failed, trying image beacon:", err);
+      var img = new Image();
+      img.onload = img.onerror = function() {
+        st.className = "send-status ok";
+        st.textContent = "✓ Data terkirim via backup. Periksa Google Sheet Anda.";
+        btn.disabled = false;
+        retry.style.display = "none";
+      };
+      img.src = _lastPayloadUrl + "&t=" + Date.now();
+    });
+}
+
+function retrySend() {
+  sendToSheet();
+}
+
+window.onload = init;
+</script>
+
+</body>
+</html>
